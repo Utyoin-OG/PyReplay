@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="py-token" content="__TOKEN__">
+<title>PyReplay · Hot 100 练习室</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/icon.ico" type="image/x-icon">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/cm/codemirror.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/structures.css">
+<script defer src="/cm/codemirror.js"></script>
+<script defer src="/cm/python.js"></script>
+<script defer src="/cm/matchbrackets.js"></script>
+<script defer src="/cm/closebrackets.js"></script>
+<script defer src="/series-two.js"></script>
+<script defer src="/lessons.js"></script>
+<script defer src="/teaching-view.js"></script>
+<script defer src="/structures.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="logo"><span>pyreplay</span><span class="crumb">/</span><strong>Hot 100</strong><span class="edition" id="coverage"></span></div>
+  <div class="spacer"></div>
+  <button id="backup" data-icon="archive" title="备份或恢复全部草稿与进度">备份</button>
+  <button id="import" data-icon="download">导入题目</button>
+  <button id="theme" title="切换深浅色" aria-label="切换深浅色" data-icon="moon"></button>
+</header>
+<main>
+  <aside>
+    <div class="sideTitle"><strong>练习题单</strong><span class="spacer"></span><small id="done"></small></div>
+    <div class="track"><div id="progress"></div></div>
+    <div class="sideControls">
+      <input id="filter" type="search" placeholder="筛选题目…" aria-label="筛选题号、题名或分类">
+      <select id="sort" aria-label="题目排序方式">
+        <option value="group">按专题分类</option>
+        <option value="hot">按面试热度</option>
+        <option value="level-asc">难度：简 → 难</option>
+        <option value="level-desc">难度：难 → 简</option>
+        <option value="id-asc">按题号升序</option>
+        <option value="status">按刷题进度</option>
+      </select>
+      <select id="jump" aria-label="跳转到题目分组"></select>
+    </div>
+    <div id="list"></div>
+    <div class="footnote"><i></i> 本地练习 · Python <span id="version"></span><span class="spacer"></span><button id="stopServer" title="停止后台本地服务">停止</button></div>
+  </aside>
+  <section id="reading">
+    <nav id="tabs"></nav>
+    <article id="page"></article>
+    <div id="player" hidden>
+      <div id="frame" aria-live="polite"></div>
+      <div id="final" role="status" hidden></div>
+      <div class="controls">
+        <button id="prev" aria-label="上一步" title="上一步" data-icon="prev"></button>
+        <button id="play" class="primary">播放</button>
+        <button id="next" aria-label="下一步" title="下一步" data-icon="next"></button>
+        <input id="slider" type="range" min="0" max="1" value="0" aria-label="执行步骤">
+        <span id="step"></span>
+        <select id="speed" aria-label="回放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      </div>
+    </div>
+  </section>
+  <div id="workspace">
+    <section id="editor">
+      <div class="bar"><span class="bar-ic" data-icon="code"></span><strong>solution.py</strong><span id="saved" class="muted"></span><span class="spacer"></span><button id="load" data-icon="folder">本地代码</button><button id="export" data-icon="download" title="导出草稿为 .py 文件" aria-label="导出草稿"></button><button id="reset" data-icon="reset" title="恢复代码模板" aria-label="恢复代码模板"></button></div>
+      <div id="cm"></div>
+      <div class="actions"><span class="muted" id="shortcut">Ctrl + Enter</span><div class="spacer"></div>
+        <button id="all">测试全部</button>
+        <button id="run" class="primary" data-icon="play">运行并回放</button>
+      </div>
+    </section>
+    <section id="console">
+      <div class="bar"><span class="bar-ic" data-icon="terminal"></span><strong>测试用例</strong><span class="spacer"></span><span class="muted" id="summary"></span></div>
+      <div class="scroll"><div id="cases"></div><div id="inputs"></div><div id="output" aria-live="polite"></div></div>
+    </section>
+  </div>
+</main>
+<dialog id="dialog"><form id="form">
+  <h2 id="dialogTitle"></h2><div id="fields"></div>
+  <div id="warning" role="alert"></div>
+  <div class="actions"><button type="button" id="cancel">取消</button><button class="primary" id="accept">确认</button></div>
+</form></dialog>
+<div id="toast" hidden role="status"></div>
+</body>
+</html>

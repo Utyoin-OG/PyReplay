@@ -1,0 +1,10 @@
+{
+  "app": "PyReplay",
+  "schema": 1,
+  "prefs": {"dark": false, "sort": "group", "recent": 295},
+  "records": {
+    "295": {"code": "# preview_import_295", "status": 4, "help": 4, "custom": ["[\"MedianFinder\"]", "[[]]"]},
+    "1": {"code": "# preview_import_1", "status": 4, "help": 4, "custom": ["[1,7]", "8"]},
+    "206": {"code": "# preview_import_206", "status": 3, "help": 3, "custom": ["[7,7,3]"]}
+  }
+}

@@ -1,0 +1,20 @@
+node_modules/
+__pycache__/
+*.pyc
+.appdata/
+*.lnk
+.venv/
+.env
+.env.*
+.vscode/
+pyreplay-backup-*.json
+*.草稿.py
+Leetcode/
+
+# Local working notes, review reports and Git history backups
+/HANDOFF.md
+/acceptance/REPORT.md
+/acceptance/RECHECK.md
+/acceptance/FINAL.md
+/acceptance/*.csv
+*.bundle
