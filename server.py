@@ -17,11 +17,13 @@ from problems import BY_ID, GROUPS, PROBLEMS
 import structures
 import worker
 
-BASE = Path(__file__).resolve().parent
-SOLUTIONS = BASE.parent / "Leetcode"
+FROZEN = getattr(sys, "frozen", False)
+BASE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) if FROZEN else Path(__file__).resolve().parent
+SOLUTIONS = (Path(sys.executable).resolve().parent if FROZEN else BASE.parent) / "Leetcode"
 STATIC = BASE / "static"
 _PY = Path(sys.executable)
 WORKER_PYTHON = str(_PY.with_name("python.exe")) if _PY.name.lower() == "pythonw.exe" and _PY.with_name("python.exe").exists() else sys.executable
+WORKER_CMD = [sys.executable, "--worker"] if FROZEN else [WORKER_PYTHON, "-I", "-S", str(BASE / "worker.py")]
 MIME = {".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
         ".ico": "image/x-icon", ".json": "application/manifest+json"}
 ASSETS = {"/" + f.relative_to(STATIC).as_posix(): f for f in STATIC.rglob("*")
@@ -176,14 +178,16 @@ def equivalent(num, args, actual, expected):
     return json.dumps(actual) == json.dumps(expected)
 
 
-def run(p, code, args, trace=True, timeout=4):
+def run(p, code, args, trace=True, timeout=None):
+    if timeout is None:
+        timeout = 6 if FROZEN else 4
     check_args(p["id"], args)
     expected = reference(p, args)
     payload = dict(id=p["id"], code=code, method=p["method"], args=args, trace=trace)
     try:
         with tempfile.TemporaryDirectory(prefix="pyreplay-") as cwd:
             completed = subprocess.run(
-                [WORKER_PYTHON, "-I", "-S", str(BASE / "worker.py")],
+                WORKER_CMD,
                 input=json.dumps(payload).encode(), cwd=cwd, capture_output=True, timeout=timeout,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         result = json.loads(completed.stdout)

@@ -190,3 +190,13 @@ process.stdout.write(JSON.stringify(out));
         finally:
             httpd.shutdown()
             httpd.server_close()
+        # Verify desktop.py --worker mode executes solutions identically to worker.py.
+        p1 = server.BY_ID[1]
+        payload = dict(id=1, code=p1["answer"], method=p1["method"], args=[[2, 7, 11, 15], 9], trace=True)
+        proc = subprocess.run(
+            [server.WORKER_PYTHON, "-B", str(server.BASE / "desktop.py"), "--worker"],
+            input=json.dumps(payload).encode(), capture_output=True, timeout=4, check=True,
+        )
+        res = json.loads(proc.stdout)
+        self.assertEqual(res["value"], [0, 1])
+        self.assertTrue(res["frames"])

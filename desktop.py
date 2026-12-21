@@ -1,19 +1,27 @@
 """Zero-dependency desktop app launcher for PyReplay (Edge/Chrome --app mode)."""
-import argparse
 import json
+import sys
+
+# Fast-path for frozen PyInstaller builds: act as the isolated code runner subprocess.
+if __name__ == "__main__" and len(sys.argv) >= 2 and sys.argv[1] == "--worker":
+    import worker
+    sys.stdout.buffer.write(json.dumps(worker.main(json.load(sys.stdin.buffer))).encode())
+    sys.exit(0)
+
+import argparse
 import os
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 import threading
 import urllib.request
 import webbrowser
 
 import server
 
-BASE = Path(__file__).resolve().parent
-DATA_ROOT = BASE / ".appdata"
+FROZEN = getattr(sys, "frozen", False)
+BASE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) if FROZEN else Path(__file__).resolve().parent
+DATA_ROOT = (Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "PyReplay") if FROZEN else (BASE / ".appdata")
 
 
 def find_browser():
@@ -93,8 +101,12 @@ def build_app_command(browser, url, profile_dir, width=1360, height=860):
 
 def create_shortcut(target_lnk=None):
     """Create a Windows .lnk desktop app shortcut with custom PyReplay icon."""
-    lnk_path = Path(target_lnk) if target_lnk else (BASE / "PyReplay.lnk")
-    pyw = find_pythonw()
+    lnk_path = Path(target_lnk) if target_lnk else (
+        (Path(sys.executable).resolve().parent if FROZEN else BASE) / "PyReplay.lnk"
+    )
+    target = sys.executable if FROZEN else find_pythonw()
+    args = "" if FROZEN else f'-B "{(BASE / "desktop.py").resolve()}"'
+    cwd = str((Path(sys.executable).resolve().parent if FROZEN else BASE).resolve())
     icon = BASE / "static" / "icon.ico"
     script = (
         "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:PYR_LNK);"
@@ -108,9 +120,9 @@ def create_shortcut(target_lnk=None):
     env = dict(
         os.environ,
         PYR_LNK=str(lnk_path.resolve()),
-        PYR_PYW=pyw,
-        PYR_ARGS=f'-B "{(BASE / "desktop.py").resolve()}"',
-        PYR_CWD=str(BASE.resolve()),
+        PYR_PYW=target,
+        PYR_ARGS=args,
+        PYR_CWD=cwd,
         PYR_ICO=f"{icon.resolve()},0",
     )
     subprocess.run(

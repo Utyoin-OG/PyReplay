@@ -10,7 +10,9 @@
 
 ## 快速开始
 
-准备好 Git、Python 3 和浏览器。已在 Windows、Python 3.14.5 和 Edge 上验证。后端仅使用 Python 标准库，前端资源随仓库提供，克隆后可离线使用，无需安装 pip 或 npm 依赖。
+Windows 用户可以直接从 [Releases](https://github.com/Utyoin-OG/PyReplay/releases/latest) 下载 `PyReplay-win64.exe` 双击使用，无需安装 Python。
+
+也可以从源码运行：准备好 Git、Python 3 和浏览器。已在 Windows、Python 3.14.5 和 Edge 上验证。后端仅使用 Python 标准库，前端资源随仓库提供，克隆后可离线使用，无需安装 pip 或 npm 依赖。
 
 ```sh
 git clone https://github.com/Utyoin-OG/PyReplay.git
