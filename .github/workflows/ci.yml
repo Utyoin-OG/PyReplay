@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check static JS syntax
+        shell: bash
+        run: |
+          for f in static/*.js; do
+            node --check "$f"
+          done
+
+      - name: Run unit tests
+        run: python -X utf8 -B -m unittest discover -s tests -v
+
+      - name: Check teaching final frames
+        run: python -X utf8 -B acceptance/check_final_frames.py
+
+      - name: Check backup merge protection
+        run: node acceptance/check_backup_merge.js

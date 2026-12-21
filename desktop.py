@@ -38,9 +38,10 @@ def find_browser():
 
 
 def find_pythonw():
-    venv_pyw = BASE.parent / ".venv" / "Scripts" / "pythonw.exe"
-    if venv_pyw.is_file():
-        return str(venv_pyw)
+    for root in (BASE, BASE.parent):
+        venv_pyw = root / ".venv" / "Scripts" / "pythonw.exe"
+        if venv_pyw.is_file():
+            return str(venv_pyw)
     cur_pyw = Path(sys.executable).with_name("pythonw.exe")
     if cur_pyw.is_file():
         return str(cur_pyw)
